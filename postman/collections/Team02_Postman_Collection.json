@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "ae704220-17be-479b-a351-efd6133168a8",
     "name": "Medusa Endpoint Map Copy",
-    "description": "ATQAA Team 02 Medusa API endpoint map.\n\nRun requests in folder order. Configure base_url and pk for Store API requests. Configure admin_email and admin_password as local Postman environment variables for Admin Login. Do not commit real credentials or access tokens to GitHub.",
+    "description": "ATQAA Team 02 Medusa API request collection with 15 core requests. Select the Medusa_Render_Staging_Env environment. Configure publishable_api_key, admin_email, and admin_password as local Postman environment values; do not commit real credentials or access tokens. Requests use {{baseUrl}} and {{adminBaseUrl}}. Dynamic identifiers are populated by request scripts.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "58958979",
     "_collection_link": "https://go.postman.co/collection/58958979-ae704220-17be-479b-a351-efd6133168a8?source=collection_link"
