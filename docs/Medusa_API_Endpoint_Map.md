@@ -3,7 +3,7 @@
 **Project:** ATQAA Team 02 Medusa Automation  
 **Environment:** Medusa staging (Render)  
 **Source:** `postman/collections/Medusa Endpoint Map Copy.postman_collection(1).json`  
-**Coverage:** 15 requests implemented in the Postman collection, plus 7 additional CRUD/fulfillment routes recorded in the Jira endpoint-planning notes (22 mapped routes total).
+**Coverage:** 15 requests implemented in the Postman collection, plus 5 additional CRUD/fulfillment routes recorded in the Jira endpoint-planning notes (22 mapped routes total).
 
 This map documents the 15 requests in the team's current Postman collection. Paths use Postman variables; replace them through the selected Postman environment/collection variables rather than hard-coding secrets.
 
