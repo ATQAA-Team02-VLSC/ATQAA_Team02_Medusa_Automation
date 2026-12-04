@@ -19,7 +19,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n   pm.collectionVariables.set(\"region_id\", pm.response.json().regions[0].id);\n    "
+                  "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n   pm.environment.set(\"region_id\", pm.response.json().regions[0].id);\n    "
                 ]
               }
             }
@@ -54,7 +54,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "   pm.collectionVariables.set(\"variant_id\", pm.response.json().products[0].variants[0].id);"
+                  "   pm.environment.set(\"variant_id\", pm.response.json().products[0].variants[0].id);"
                 ]
               }
             }
@@ -99,7 +99,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"cart_id\", pm.response.json().cart.id);"
+                  "pm.environment.set(\"cart_id\", pm.response.json().cart.id);"
                 ]
               }
             }
@@ -157,7 +157,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"test@example.com\",\r\n  \"shipping_address\": {\r\n    \"first_name\": \"Test\",\r\n    \"last_name\": \"User\",\r\n    \"address_1\": \"123 Nguyen Hue\",\r\n    \"city\": \"Ho Chi Minh City\",\r\n    \"country_code\": \"vn\",\r\n    \"postal_code\": \"700000\",\r\n    \"phone\": \"0900000000\"\r\n  },\r\n  \"billing_address\": {\r\n    \"first_name\": \"Test\",\r\n    \"last_name\": \"User\",\r\n    \"address_1\": \"123 Nguyen Hue\",\r\n    \"city\": \"Ho Chi Minh City\",\r\n    \"country_code\": \"vn\",\r\n    \"postal_code\": \"700000\",\r\n    \"phone\": \"0900000000\"\r\n  }\r\n}",
+              "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"shipping_address\": {\n    \"first_name\": \"{{test_first_name}}\",\n    \"last_name\": \"{{test_last_name}}\",\n    \"address_1\": \"{{test_address}}\",\n    \"city\": \"{{test_city}}\",\n    \"country_code\": \"{{test_country}}\",\n    \"postal_code\": \"{{test_postal_code}}\",\n    \"phone\": \"{{test_phone}}\"\n  },\n  \"billing_address\": {\n    \"first_name\": \"{{test_first_name}}\",\n    \"last_name\": \"{{test_last_name}}\",\n    \"address_1\": \"{{test_address}}\",\n    \"city\": \"{{test_city}}\",\n    \"country_code\": \"{{test_country}}\",\n    \"postal_code\": \"{{test_postal_code}}\",\n    \"phone\": \"{{test_phone}}\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -187,7 +187,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\npm.test(\"Cart has items\", function () {\r\n    pm.expect(pm.response.json().cart.items.length).to.be.above(0);\r\n});",
-                  "const cart = pm.response.json().cart;\nif (cart && cart.items && cart.items.length > 0) {\n    pm.collectionVariables.set(\"line_item_id\", cart.items[0].id);\n}"
+                  "const cart = pm.response.json().cart;\nif (cart && cart.items && cart.items.length > 0) {\n    pm.environment.set(\"line_item_id\", cart.items[0].id);\n}"
                 ]
               }
             }
@@ -202,7 +202,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "   {\r\n     \"variant_id\": \"{{variant_id}}\",\r\n     \"quantity\": 1\r\n   }",
+              "raw": "   {\r\n     \"variant_id\": \"{{variant_id}}\",\r\n     \"quantity\": {{quantity}}\r\n   }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -272,7 +272,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "   pm.test(\"Status code is 200\", function () {\r\n       pm.response.to.have.status(200);\r\n   });\r\n   const options = pm.response.json().shipping_options;\r\n   if (options && options.length > 0) {\r\n       pm.collectionVariables.set(\"shipping_option_id\", options[0].id);\r\n   }"
+                  "   pm.test(\"Status code is 200\", function () {\r\n       pm.response.to.have.status(200);\r\n   });\r\n   const options = pm.response.json().shipping_options;\r\n   if (options && options.length > 0) {\r\n       pm.environment.set(\"shipping_option_id\", options[0].id);\r\n   }"
                 ]
               }
             }
@@ -362,7 +362,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\nconst pc = pm.response.json().payment_collection;\r\nif (pc && pc.id) {\r\n    pm.collectionVariables.set(\"payment_collection_id\", pc.id);\r\n}"
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\nconst pc = pm.response.json().payment_collection;\r\nif (pc && pc.id) {\r\n    pm.environment.set(\"payment_collection_id\", pc.id);\r\n}"
                 ]
               }
             }
@@ -421,7 +421,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"provider_id\": \"pp_system_default\"\r\n}",
+              "raw": "{\r\n  \"provider_id\": \"{{payment_provider}}\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -451,7 +451,17 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\nconst order = pm.response.json().order;\r\nif (order && order.id) {\r\n    pm.collectionVariables.set(\"order_id\", order.id);\r\n}"
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\nconst order = pm.response.json().order;\r\nif (order && order.id) {\r\n    pm.environment.set(\"order_id\", order.id);\n    pm.environment.set(\"run_created_order_id\", order.id);\r\n}"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"run_created_order_id\");",
+                  "pm.environment.unset(\"order_id\");"
                 ]
               }
             }
@@ -492,7 +502,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "   pm.test(\"Status code is 200\", function () {\r\n       pm.response.to.have.status(200);\r\n   });\r\n   pm.collectionVariables.set(\"admin_token\", pm.response.json().token);"
+                  "   pm.test(\"Status code is 200\", function () {\r\n       pm.response.to.have.status(200);\r\n   });\r\n   pm.environment.set(\"admin_token\", pm.response.json().token);"
                 ]
               }
             }
@@ -531,7 +541,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\nconst response = pm.response.json();\r\n\r\npm.collectionVariables.set(\r\n    \"line_item_id\",\r\n    response.order.items[0].id\r\n);"
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.unset(\"line_item_id\");",
+                  "if (pm.response.code === 200) { const order = pm.response.json().order; if (order && order.id === pm.environment.get(\"order_id\") && order.items && order.items.length) pm.environment.set(\"line_item_id\", order.items[0].id); }"
                 ]
               }
             }
@@ -576,7 +588,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\nconst orders = pm.response.json().orders;\r\nif (orders && orders.length > 0) {\r\n    pm.collectionVariables.set(\"order_id\", orders[0].id);\r\n}"
+                  "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\nconst orders = pm.response.json().orders;\r\nif (orders && orders.length > 0) {\r\n    pm.environment.set(\"listed_order_id\", orders[0].id);\r\n}"
                 ]
               }
             }
@@ -623,6 +635,16 @@
                   "   pm.test(\"Status code is 200\", function () {\r\n       pm.response.to.have.status(200);\r\n   });"
                 ]
               }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.environment.get(\"order_id\");",
+                  "if (pm.environment.get(\"allow_fulfillment\") !== \"true\" || !id || id !== pm.environment.get(\"run_created_order_id\") || !pm.environment.get(\"line_item_id\")) { pm.execution.skipRequest(); }"
+                ]
+              }
             }
           ],
           "request": {
@@ -645,7 +667,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"items\": [\r\n    {\r\n      \"id\": \"{{line_item_id}}\",\r\n      \"quantity\": 1\r\n    }\r\n  ]\r\n}",
+              "raw": "{\r\n  \"items\": [\r\n    {\r\n      \"id\": \"{{line_item_id}}\",\r\n      \"quantity\": {{fulfillment_quantity}}\r\n    }\r\n  ]\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
