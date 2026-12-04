@@ -25,7 +25,7 @@ Quality Engineering automation repository for the Medusa.js staging platform.
 
 ## Sprint 1 API mapping
 
-See [Medusa API Endpoint Map](docs/Medusa_API_Endpoint_Map.md) for the categorized inventory of 15 Medusa API requests, including methods, paths, and request payloads.
+See [Medusa API Endpoint Map](docs/Medusa_API_Endpoint_Map.md) for 20 unique mapped Medusa API routes. The current Postman collection implements 15 requests; five additional CRUD/fulfillment routes from the Jira planning notes are listed separately for follow-up verification.
 
 ## Security
 
