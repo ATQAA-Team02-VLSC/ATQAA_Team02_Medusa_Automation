@@ -85,3 +85,7 @@ The following routes were also recorded in the team's Jira endpoint-mapping comm
 | 20 | Shipping (Admin) | `POST {{adminBaseUrl}}/admin/orders/{{order_id}}/fulfillments/{{fulfillment_id}}/shipments` | Not specified in Jira planning note; not in current collection |
 
 **Count note:** The Jira planning note lists 17 endpoints, while the Postman collection contributes 15 requests. Five of the planned endpoints above are additional to the collection; the collection also contains the two setup requests (Get Regions and Get Products) and the Admin Login request. Therefore, the combined inventory contains 20 unique routes, not 22. This count is based on de-duplicating the actual paths.
+
+## Jira/GitHub traceability
+
+This endpoint map is maintained in the ATQAA Team 02 repository. Commits that update this document should reference the relevant Jira issue key so the GitHub for Atlassian integration can associate repository changes with Jira work items.
