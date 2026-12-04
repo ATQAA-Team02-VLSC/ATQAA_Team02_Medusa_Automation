@@ -35,7 +35,7 @@
             "url": {
               "raw": "{{baseUrl}}/store/regions",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "store",
@@ -70,7 +70,7 @@
             "url": {
               "raw": "{{baseUrl}}/store/products?region_id={{region_id}}",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "store",
@@ -124,7 +124,7 @@
             "url": {
               "raw": "{{baseUrl}}/store/carts",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "store",
@@ -167,7 +167,7 @@
             "url": {
               "raw": "{{baseUrl}}/store/carts/{{cart_id}}",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "store",
@@ -212,7 +212,7 @@
             "url": {
               "raw": "{{baseUrl}}/store/carts/{{cart_id}}/line-items",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "store",
@@ -248,7 +248,7 @@
             "url": {
               "raw": "{{baseUrl}}/store/carts/{{cart_id}}",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "store",
@@ -288,7 +288,7 @@
             "url": {
               "raw": "{{baseUrl}}/store/shipping-options?cart_id={{cart_id}}",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "store",
@@ -337,7 +337,7 @@
             "url": {
               "raw": "{{baseUrl}}/store/carts/{{cart_id}}/shipping-methods",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "store",
@@ -387,7 +387,7 @@
             "url": {
               "raw": "{{baseUrl}}/store/payment-collections",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "store",
@@ -431,7 +431,7 @@
             "url": {
               "raw": "{{baseUrl}}/store/payment-collections/{{payment_collection_id}}/payment-sessions",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "store",
@@ -467,7 +467,7 @@
             "url": {
               "raw": "{{baseUrl}}/store/carts/{{cart_id}}/complete",
               "host": [
-                "{{base_url}}"
+                "{{baseUrl}}"
               ],
               "path": [
                 "store",
@@ -512,7 +512,7 @@
             "url": {
               "raw": "{{adminBaseUrl}}/auth/user/emailpass",
               "host": [
-                "{{base_url}}"
+                "{{adminBaseUrl}}"
               ],
               "path": [
                 "auth",
@@ -557,7 +557,7 @@
             "url": {
               "raw": "{{adminBaseUrl}}/admin/orders/{{order_id}}",
               "host": [
-                "{{base_url}}"
+                "{{adminBaseUrl}}"
               ],
               "path": [
                 "admin",
@@ -602,7 +602,7 @@
             "url": {
               "raw": "{{adminBaseUrl}}/admin/orders",
               "host": [
-                "{{base_url}}"
+                "{{adminBaseUrl}}"
               ],
               "path": [
                 "admin",
@@ -655,7 +655,7 @@
             "url": {
               "raw": "{{adminBaseUrl}}/admin/orders/{{order_id}}/fulfillments",
               "host": [
-                "{{base_url}}"
+                "{{adminBaseUrl}}"
               ],
               "path": [
                 "admin",
