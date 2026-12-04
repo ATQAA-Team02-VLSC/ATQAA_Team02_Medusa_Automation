@@ -54,7 +54,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "   pm.environment.set(\"variant_id\", pm.response.json().products[0].variants[0].id);"
+                  "pm.environment.unset(\"variant_id\");",
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "let body;",
+                  "pm.test(\"Response is valid JSON\", function () { body = pm.response.json(); });",
+                  "const id = body ? body.products?.[0]?.variants?.[0]?.id : undefined;",
+                  "pm.test(\"Product variant ID is present\", function () { pm.expect(id).to.be.a(\"string\").and.not.be.empty; });",
+                  "if (pm.response.code === 200 && typeof id === \"string\" && id.length > 0) pm.environment.set(\"variant_id\", id);"
                 ]
               }
             }
@@ -99,7 +105,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.environment.set(\"cart_id\", pm.response.json().cart.id);"
+                  "pm.environment.unset(\"cart_id\");",
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "let body;",
+                  "pm.test(\"Response is valid JSON\", function () { body = pm.response.json(); });",
+                  "const id = body ? body.cart?.id : undefined;",
+                  "pm.test(\"Cart ID is present\", function () { pm.expect(id).to.be.a(\"string\").and.not.be.empty; });",
+                  "if (pm.response.code === 200 && typeof id === \"string\" && id.length > 0) pm.environment.set(\"cart_id\", id);"
                 ]
               }
             }
