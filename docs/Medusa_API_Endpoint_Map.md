@@ -2,7 +2,7 @@
 
 **Project:** ATQAA Team 02 Medusa Automation  
 **Environment:** Medusa staging (Render)  
-**Source:** `postman/collections/Team02_Postman_Collection.json`  
+**Source:** `postman/collections/Medusa Endpoint Map Copy.postman_collection(1).json`  
 **Coverage:** 15 requests across Setup, Cart, Shipping, Checkout, and Admin.
 
 This map documents the 15 requests in the team's current Postman collection. Paths use Postman variables; replace them through the selected Postman environment/collection variables rather than hard-coding secrets.
