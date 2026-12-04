@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "751e10a9-a327-4cbf-8914-e57da1b96ee5",
     "name": "Medusa Endpoint Map Copy",
-    "description": "ATQAA Team 02 Medusa API endpoint map.\n\nRun requests in folder order. Configure base_url and pk for Store API requests. Configure admin_email and admin_password as local Postman environment variables for Admin Login. Do not commit real credentials or access tokens to GitHub.",
+    "description": "ATQAA Team 02 Medusa API request collection with 15 core endpoints. Select the Medusa_Render_Staging_Env environment. Set publishable_api_key, admin_email, and admin_password locally; do not commit real credentials or access tokens. Requests use baseUrl and adminBaseUrl from the environment. Dynamic IDs are populated by request scripts.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "58958979",
     "_collection_link": "https://go.postman.co/collection/58958979-751e10a9-a327-4cbf-8914-e57da1b96ee5?source=collection_link"
@@ -294,15 +294,6 @@
                 "value": "{{publishable_api_key}}"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"option_id\": \"so_01M4YHKCKQZ4VXFJE7GM4GYNSZ\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
               "raw": "{{baseUrl}}/store/shipping-options?cart_id={{cart_id}}",
               "host": [
@@ -689,14 +680,6 @@
     }
   ],
   "variable": [
-    {
-      "key": "base_url",
-      "value": ""
-    },
-    {
-      "key": "pk",
-      "value": ""
-    },
     {
       "key": "region_id",
       "value": ""
