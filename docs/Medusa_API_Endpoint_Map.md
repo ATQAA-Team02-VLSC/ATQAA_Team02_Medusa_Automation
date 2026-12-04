@@ -3,7 +3,7 @@
 **Project:** ATQAA Team 02 Medusa Automation  
 **Environment:** Medusa staging (Render)  
 **Source:** `postman/collections/Medusa Endpoint Map Copy.postman_collection(1).json`  
-**Coverage:** 15 requests across Setup, Cart, Shipping, Checkout, and Admin.
+**Coverage:** 15 requests implemented in the Postman collection, plus 7 additional CRUD/fulfillment routes recorded in the Jira endpoint-planning notes (22 mapped routes total).
 
 This map documents the 15 requests in the team's current Postman collection. Paths use Postman variables; replace them through the selected Postman environment/collection variables rather than hard-coding secrets.
 
@@ -71,3 +71,17 @@ This map documents the 15 requests in the team's current Postman collection. Pat
 - The team has previously exercised the Store workflow through order creation and the Admin fulfillment workflow in staging. Those test runs are evidence in the team's working history, not a guarantee that the staging data or credentials remain unchanged.
 - Use test customer data only. Never commit real passwords, publishable keys, bearer tokens, or other credentials.
 
+
+## Additional routes in the Jira endpoint-planning notes
+
+The following routes were also recorded in the team's Jira endpoint-mapping comment. They are included for coverage planning, but are **not currently present in the 15-request Postman collection inspected for this document**. Add and verify them in Postman before marking them as executed. The planning note did not include request bodies for these routes, so payloads are marked as not specified rather than guessed.
+
+| # | Group | Method and path | Request payload / status |
+|---|---|---|---|
+| 16 | Cart | `POST {{baseUrl}}/store/carts/{{cart_id}}/line-items/{{line_item_id}}` | Not specified in Jira planning note; not in current collection |
+| 17 | Cart | `DELETE {{baseUrl}}/store/carts/{{cart_id}}/line-items/{{line_item_id}}` | None expected for delete; not in current collection |
+| 18 | Admin Orders | `POST {{adminBaseUrl}}/admin/orders/{{order_id}}` | Not specified in Jira planning note; not in current collection |
+| 19 | Admin Orders | `POST {{adminBaseUrl}}/admin/orders/{{order_id}}/cancel` | Not specified in Jira planning note; not in current collection |
+| 20 | Shipping (Admin) | `POST {{adminBaseUrl}}/admin/orders/{{order_id}}/fulfillments/{{fulfillment_id}}/shipments` | Not specified in Jira planning note; not in current collection |
+
+**Count note:** The Jira planning note lists 17 endpoints, while the Postman collection contributes 15 requests. Five of the planned endpoints above are additional to the collection; the collection also contains the two setup requests (Get Regions and Get Products) and the Admin Login request. Therefore, the combined inventory contains 20 unique routes, not 22. This count is based on de-duplicating the actual paths.
