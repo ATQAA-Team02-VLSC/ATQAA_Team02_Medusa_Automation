@@ -1,0 +1,408 @@
+{
+  "info": {
+    "name": "Team02_Sprint4_DDT_CRUD_Negative",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Draft, unexecuted. Use Newman --bail. Only fresh carts; no existing admin order mutations. Negative status contracts provisional."
+  },
+  "item": [
+    {
+      "name": "01 Products",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/store/products?region_id={{region_id}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "[\"s4cart\",\"s4line\",\"s4variant\"].forEach(k=>pm.collectionVariables.unset(k));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"JSON content type\",()=>pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const id=pm.response.json().products?.[0]?.variants?.[0]?.id; pm.test(\"Variant exists\",()=>pm.expect(id).to.be.a(\"string\").and.not.be.empty); if(pm.response.code===200&&id)pm.collectionVariables.set(\"s4variant\",id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Create isolated cart",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/store/carts",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"region_id\":\"{{region_id}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Created\",()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              "pm.test(\"JSON content type\",()=>pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"SLA under 500ms\",()=>pm.expect(pm.response.responseTime).to.be.below(500));",
+              "const id=pm.response.json().cart?.id; pm.test(\"Cart ID\",()=>pm.expect(id).to.be.a(\"string\").and.not.be.empty); if([200,201].includes(pm.response.code)&&id)pm.collectionVariables.set(\"s4cart\",id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Add item from dataset",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/store/carts/{{s4cart}}/line-items",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"variant_id\":\"{{s4variant}}\",\"quantity\":{{s4qty}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get(\"s4cart\")) throw new Error(\"No fresh cart; abort run with --bail\");",
+              "const q=Number(pm.iterationData.get(\"quantity\")||1); if(![1,2,3].includes(q))throw new Error(\"Invalid dataset\"); pm.variables.set(\"s4qty\",q);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"JSON content type\",()=>pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "const item=pm.response.json().cart?.items?.find(i=>i.variant_id===pm.collectionVariables.get(\"s4variant\")); pm.test(\"Quantity and ID\",()=>{pm.expect(item?.quantity).to.equal(Number(pm.variables.get(\"s4qty\")));pm.expect(item?.id).to.be.a(\"string\");}); if(pm.response.code===200&&item?.id)pm.collectionVariables.set(\"s4line\",item.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Read cart",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/store/carts/{{s4cart}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get(\"s4cart\")) throw new Error(\"No fresh cart; abort run with --bail\"); if(!pm.collectionVariables.get(\"s4line\")) throw new Error(\"No fresh line item; abort run with --bail\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"JSON content type\",()=>pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Created line present\",()=>pm.expect(pm.response.json().cart?.items?.some(i=>i.id===pm.collectionVariables.get(\"s4line\"))).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Update line",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/store/carts/{{s4cart}}/line-items/{{s4line}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\":{{s4update}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get(\"s4cart\")) throw new Error(\"No fresh cart; abort run with --bail\"); if(!pm.collectionVariables.get(\"s4line\")) throw new Error(\"No fresh line item; abort run with --bail\");",
+              "const q=Number(pm.iterationData.get(\"update_quantity\")||2); if(![1,2,3].includes(q))throw new Error(\"Invalid dataset\"); pm.variables.set(\"s4update\",q);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Updated quantity\",()=>pm.expect(pm.response.json().cart?.items?.find(i=>i.id===pm.collectionVariables.get(\"s4line\"))?.quantity).to.equal(Number(pm.variables.get(\"s4update\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Reject negative quantity",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/store/carts/{{s4cart}}/line-items",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"variant_id\":\"{{s4variant}}\",\"quantity\":-1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get(\"s4cart\")) throw new Error(\"No fresh cart; abort run with --bail\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject invalid quantity (provisional 400/422)\",()=>pm.expect(pm.response.code).to.be.oneOf([400,422]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Delete own line",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/store/carts/{{s4cart}}/line-items/{{s4line}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get(\"s4cart\")) throw new Error(\"No fresh cart; abort run with --bail\"); if(!pm.collectionVariables.get(\"s4line\")) throw new Error(\"No fresh line item; abort run with --bail\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Deletion acknowledged\",()=>pm.expect(pm.response.json().deleted).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Verify deletion",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/store/carts/{{s4cart}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get(\"s4cart\")) throw new Error(\"No fresh cart; abort run with --bail\"); if(!pm.collectionVariables.get(\"s4line\")) throw new Error(\"No fresh line item; abort run with --bail\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Line absent\",()=>pm.expect(pm.response.json().cart?.items?.some(i=>i.id===pm.collectionVariables.get(\"s4line\"))).to.equal(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Missing cart",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/store/carts/cart_s4_nonexistent_000000000000",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404\",()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Unauthorized admin orders",
+      "request": {
+        "method": "GET",
+        "url": "{{adminBaseUrl}}/admin/orders",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": ""
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"401\",()=>pm.response.to.have.status(401));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}
