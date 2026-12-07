@@ -1,0 +1,3 @@
+# MED-45 Admin draft CRUD — 2026-12-07
+
+User-provided Newman terminal screenshot: Team02_MED45_Admin_Draft_CRUD executed 1 iteration, 9 requests, 9 test scripts, 7 prerequest scripts, 17 assertions, zero failures. Duration 10.9s, average response 1100ms, min 165ms, max approximately 2.6s. Final 404 after deletion assertion visibly passed. Aggregate results support successful draft creation, retrieval, update and deletion for the saved collection. No existing order mutation or order conversion tested. Evidence is a transcription of the screenshot, not an independent execution; individual earlier response details not visible. Jira status intentionally unchanged.
