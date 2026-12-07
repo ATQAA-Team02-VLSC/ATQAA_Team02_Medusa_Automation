@@ -1,0 +1,3 @@
+# Newman HTML report evidence — 2026-12-07
+
+User-provided dashboard screenshot dated 11:22:47 and CLI screenshot confirm Team02_Sprint4_API_Report.html generated locally. 3 iterations, 30 requests, 66 assertions, 63 passed, 3 failed, 0 skipped. Duration 36.3s, average response 1125ms, minimum 106ms, maximum approximately 5s. Cart creation SLA <500ms failed at 1606, 1357, 943ms. All other assertions passed. Root cause unverified. This file transcribes screenshots; original HTML and screenshots are not committed. Admin CRUD, separate 422 and 403 coverage remain outstanding. Jira statuses intentionally unchanged.
