@@ -25,3 +25,5 @@ Instructor-provided storefront: https://atqaa-medusa-storefront.vercel.app/vn. U
 | Firefox | Storefront catalog navigation | PASS | 2.9s |
 
 4 passed, 0 failed, 0 skipped, 30.4s. Source: user terminal output. Prior HTML screenshot confirmed the earlier two-pass run; final HTML screenshot not yet supplied. Smoke coverage only, not authenticated login or checkout.
+
+Final HTML dashboard screenshot supplied and visually verified: Dec 7 2026 11:57:07 AM, 4 passed, 0 failed, 0 flaky, 0 skipped, 30.4s. Screenshot retained separately; binary not committed.
