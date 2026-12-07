@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "Team02_MED47_MED48_Negative",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "422 candidate uses semantically invalid region on cart creation; actual contract unverified. 403 requires an authorized restricted-role token. Run without stored cookies. No existing order mutations."
+  },
+  "item": [
+    {
+      "name": "01 Invalid region — candidate 422",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/store/carts",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"region_id\":\"reg_team02_nonexistent_000000000\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 422\",()=>pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Restricted role — 403",
+      "request": {
+        "method": "GET",
+        "url": "{{adminBaseUrl}}/admin/orders?limit=1&fields=id",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{restricted_token}}"
+          },
+          {
+            "key": "Cookie",
+            "value": ""
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.environment.get(\"restricted_token\")) { pm.execution.skipRequest(); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 403\",()=>pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
