@@ -1,0 +1,368 @@
+{
+  "info": {
+    "name": "Team02_MED45_Admin_Draft_CRUD",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run whole collection with --bail only. Draft-only CRUD, synthetic email, no conversion/payment/fulfillment. Live compatibility unverified."
+  },
+  "item": [
+    {
+      "name": "01 Authenticate",
+      "request": {
+        "method": "POST",
+        "url": "{{adminBaseUrl}}/auth/user/emailpass",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{admin_email}}\",\"password\":\"{{admin_password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "[\"med45token\",\"med45id\",\"med45owned\",\"med45channel\",\"med45variant\"].forEach(k=>pm.collectionVariables.unset(k)); pm.collectionVariables.set(\"med45email\",\"team02-\"+Date.now()+\"@example.invalid\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const t=pm.response.json().token||pm.response.json().access_token; pm.test(\"Token\",()=>pm.expect(t).to.be.a(\"string\").and.not.be.empty); if(pm.response.code===200&&t)pm.collectionVariables.set(\"med45token\",t);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Sales channel",
+      "request": {
+        "method": "GET",
+        "url": "{{adminBaseUrl}}/admin/sales-channels?limit=20",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{med45token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const s=pm.response.json().sales_channels?.find(x=>!x.is_disabled); pm.test(\"Active channel\",()=>pm.expect(s?.id).to.be.a(\"string\")); if(s?.id)pm.collectionVariables.set(\"med45channel\",s.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Product variant",
+      "request": {
+        "method": "GET",
+        "url": "{{adminBaseUrl}}/admin/products?limit=20&sales_channel_id[]={{med45channel}}&fields=id,variants.id",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{med45token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const v=pm.response.json().products?.find(p=>p.variants?.length)?.variants[0]?.id; pm.test(\"Variant\",()=>pm.expect(v).to.be.a(\"string\")); if(v)pm.collectionVariables.set(\"med45variant\",v);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Create fresh draft",
+      "request": {
+        "method": "POST",
+        "url": "{{adminBaseUrl}}/admin/draft-orders",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{med45token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{med45email}}\",\"region_id\":\"{{region_id}}\",\"sales_channel_id\":\"{{med45channel}}\",\"items\":[{\"variant_id\":\"{{med45variant}}\",\"quantity\":1}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"med45owned\"); pm.collectionVariables.unset(\"med45id\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Created\",()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              "const d=pm.response.json().draft_order; pm.test(\"Fresh synthetic draft\",()=>{pm.expect(d?.id).to.be.a(\"string\");pm.expect(d?.status).to.equal(\"draft\");pm.expect(d?.email).to.equal(pm.collectionVariables.get(\"med45email\"));}); if([200,201].includes(pm.response.code)&&d?.id&&d.status===\"draft\"&&d.email===pm.collectionVariables.get(\"med45email\")){pm.collectionVariables.set(\"med45id\",d.id);pm.collectionVariables.set(\"med45owned\",d.id);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Read owned draft",
+      "request": {
+        "method": "GET",
+        "url": "{{adminBaseUrl}}/admin/draft-orders/{{med45id}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{med45token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get(\"med45owned\") || pm.collectionVariables.get(\"med45owned\")!==pm.collectionVariables.get(\"med45id\")) { throw new Error(\"No verified fresh draft; run whole collection with --bail\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json().draft_order; pm.test(\"Ownership and draft state\",()=>{pm.expect(d.id).to.equal(pm.collectionVariables.get(\"med45owned\"));pm.expect(d.status).to.equal(\"draft\");pm.expect(d.email).to.equal(pm.collectionVariables.get(\"med45email\"));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Update synthetic email",
+      "request": {
+        "method": "POST",
+        "url": "{{adminBaseUrl}}/admin/draft-orders/{{med45id}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{med45token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"updated-{{med45email}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get(\"med45owned\") || pm.collectionVariables.get(\"med45owned\")!==pm.collectionVariables.get(\"med45id\")) { throw new Error(\"No verified fresh draft; run whole collection with --bail\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Updated email\",()=>pm.expect(pm.response.json().draft_order?.email).to.equal(\"updated-\"+pm.collectionVariables.get(\"med45email\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Verify before cleanup",
+      "request": {
+        "method": "GET",
+        "url": "{{adminBaseUrl}}/admin/draft-orders/{{med45id}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{med45token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get(\"med45owned\") || pm.collectionVariables.get(\"med45owned\")!==pm.collectionVariables.get(\"med45id\")) { throw new Error(\"No verified fresh draft; run whole collection with --bail\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json().draft_order; pm.test(\"Still owned draft\",()=>{pm.expect(d.id).to.equal(pm.collectionVariables.get(\"med45owned\"));pm.expect(d.status).to.equal(\"draft\");pm.expect(d.email).to.equal(\"updated-\"+pm.collectionVariables.get(\"med45email\"));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Delete own draft",
+      "request": {
+        "method": "DELETE",
+        "url": "{{adminBaseUrl}}/admin/draft-orders/{{med45id}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{med45token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get(\"med45owned\") || pm.collectionVariables.get(\"med45owned\")!==pm.collectionVariables.get(\"med45id\")) { throw new Error(\"No verified fresh draft; run whole collection with --bail\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "pm.test(\"Deleted\",()=>pm.expect(pm.response.json().deleted).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Verify missing draft",
+      "request": {
+        "method": "GET",
+        "url": "{{adminBaseUrl}}/admin/draft-orders/{{med45id}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{med45token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.collectionVariables.get(\"med45owned\") || pm.collectionVariables.get(\"med45owned\")!==pm.collectionVariables.get(\"med45id\")) { throw new Error(\"No verified fresh draft; run whole collection with --bail\"); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404 after deletion\",()=>pm.response.to.have.status(404));",
+              "pm.collectionVariables.unset(\"med45owned\");pm.collectionVariables.unset(\"med45id\");pm.collectionVariables.unset(\"med45token\");"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
