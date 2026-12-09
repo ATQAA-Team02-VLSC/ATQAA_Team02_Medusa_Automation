@@ -19,7 +19,7 @@ test('Create one staging manual-payment order', async ({page}, info) => {
  const checkout = new CheckoutPage(page);
  await checkout.shipping(email);
  await checkout.review();
- await expect(page.getByText('Manual Payment',{exact:true}).first()).toBeVisible();
+ await expect(page.getByText('Manual Payment',{exact:true}).filter({visible:true})).toBeVisible();
  await expect(page.getByText(/580,000/).first()).toBeVisible();
  writeFileSync(marker, JSON.stringify({email,state:'attempted'},null,2),{flag:'wx'});
  console.log('Order attempt email:',email);
