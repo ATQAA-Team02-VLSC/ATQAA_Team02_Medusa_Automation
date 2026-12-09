@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test';
+import { CartPage } from '../pages/CartPage';
+import { CheckoutPage } from '../pages/CheckoutPage';
+import { existsSync, writeFileSync } from 'node:fs';
+
+test('Create one staging manual-payment order', async ({page}, info) => {
+ test.skip(process.env.ALLOW_TEST_ORDER !== 'true' || info.project.name !== 'chromium', 'Explicit opt-in; Chromium only');
+ test.setTimeout(120000);
+ const url = 'https://atqaa-medusa-storefront.vercel.app/vn';
+ const marker = '.med59-order-attempt.json';
+ expect(existsSync(marker), 'Previous attempt exists; reconcile before any rerun').toBe(false);
+ const email = 'team02-med59-'+Date.now()+'@example.invalid';
+ await page.goto(url+'/store');
+ await page.getByRole('link',{name:/Sweat Shirt/i}).first().click();
+ await page.getByRole('button',{name:'Add to cart',exact:true}).click();
+ await expect(page.getByRole('link',{name:/Cart \(1\)/i})).toBeVisible({timeout:30000});
+ await page.getByRole('link',{name:/Cart \(1\)/i}).click();
+ await new CartPage(page).verifyAndCheckout();
+ const checkout = new CheckoutPage(page);
+ await checkout.shipping(email);
+ await checkout.review();
+ await expect(page.getByText('Manual Payment',{exact:true}).first()).toBeVisible();
+ await expect(page.getByText(/580,000/).first()).toBeVisible();
+ writeFileSync(marker, JSON.stringify({email,state:'attempted'},null,2),{flag:'wx'});
+ console.log('Order attempt email:',email);
+ await page.getByRole('button',{name:'Place order',exact:true}).click();
+ await expect(page.getByText(/your order was placed successfully/i)).toBeVisible({timeout:45000});
+ const confirmation = await page.locator('main').innerText();
+ writeFileSync(marker,JSON.stringify({email,state:'confirmed',confirmation},null,2));
+ console.log(confirmation);
+});
