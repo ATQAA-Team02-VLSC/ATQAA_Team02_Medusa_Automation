@@ -1,0 +1,2 @@
+# Lab04 dataset ingestion
+User-reported local k6 v2.4.0 execution, 10 December 2026. SharedArray and PapaParse: 1000 records, 950 normal, 50 boundary, unique IDs and emails, required fields present. 6/6 checks passed, iteration 89.52ms, no SUT requests. CSV headers differ from lab sample; email/address_1 mapping and discount_code compatibility remain to be addressed. API acceptance and peer review pending. No sprint closure.
