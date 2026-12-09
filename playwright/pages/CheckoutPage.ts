@@ -2,12 +2,16 @@ import { expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 export class CheckoutPage extends BasePage {
  async shipping(email:string) {
-  await this.page.getByRole('textbox',{name:/first name/i}).fill('Team02');
-  await this.page.getByRole('textbox',{name:/last name/i}).fill('QA Test');
-  await this.page.getByRole('textbox',{name:/^address/i}).fill('123 Test Street');
-  await this.page.getByRole('textbox',{name:/postal code/i}).fill('700000');
-  await this.page.getByRole('textbox',{name:/^city/i}).fill('Ho Chi Minh City');
-  await this.page.getByRole('textbox',{name:/email/i}).fill(email);
+  await expect(this.page.getByRole('heading',{name:'Shipping Address'})).toBeVisible();
+  const fields=this.page.getByRole('textbox');
+  // Observed checkout snapshot: nine textboxes in this order; labels lack accessible names.
+  await expect(fields).toHaveCount(9);
+  await fields.nth(0).fill('Team02');
+  await fields.nth(1).fill('QA Test');
+  await fields.nth(2).fill('123 Test Street');
+  await fields.nth(4).fill('700000');
+  await fields.nth(5).fill('Ho Chi Minh City');
+  await fields.nth(7).fill(email);
   await this.page.getByRole('button',{name:'Continue to delivery'}).click();
  }
  async review() {
