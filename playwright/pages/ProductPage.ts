@@ -3,6 +3,7 @@ import { BasePage } from './BasePage';
 export class ProductPage extends BasePage {
   async openClassic() {
     await this.open('https://atqaa-medusa-storefront.vercel.app/vn/products/classic-t-shirt');
+    await this.page.waitForLoadState('load');
     await expect(this.page.getByRole('heading',{name:'Classic T-Shirt',exact:true})).toBeVisible();
   }
   async selectSize(size:string) { await this.page.getByRole('button',{name:size,exact:true}).click(); }
