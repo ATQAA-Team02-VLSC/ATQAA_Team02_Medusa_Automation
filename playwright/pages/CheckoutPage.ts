@@ -17,9 +17,12 @@ export class CheckoutPage extends BasePage {
  async review() {
   await this.page.getByText('Standard Delivery (Default)',{exact:true}).click();
   await this.page.getByRole('button',{name:'Continue to payment'}).click();
-  await expect(this.page.getByText('Manual Payment',{exact:true}).first()).toBeVisible();
-  const next=this.page.getByRole('button',{name:/continue to review/i});
-  if(await next.isVisible()) await next.click();
+  const payment=this.page.getByRole('radiogroup').getByText('Manual Payment',{exact:true});
+  await expect(payment).toBeVisible();
+  await payment.click();
+  const next=this.page.getByTestId('submit-payment-button');
+  await expect(next).toBeEnabled({timeout:15000});
+  await next.click();
   await expect(this.page.getByRole('button',{name:'Place order'})).toBeVisible();
  }
 }
