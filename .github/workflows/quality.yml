@@ -1,11 +1,15 @@
 name: Team02 Quality Pipeline
 on:
   push:
-    branches: [main, feature/MED-84-main-pipeline, feature/MED-84-independent-gates]
+    branches: [main, feature/MED-84-main-pipeline, feature/MED-84-independent-gates, feature/MED-86-cart-diagnostics]
   workflow_dispatch:
     inputs:
       staging_tests:
         description: Run bounded staging regression (requires approval)
+        type: boolean
+        default: false
+      cart_diagnostic:
+        description: Run only TC04 in Chromium (approved staging)
         type: boolean
         default: false
 permissions:
@@ -31,7 +35,7 @@ jobs:
       - run: k6 inspect k6/tests/ci_health.js
   newman:
     needs: validate
-    if: github.event_name == 'workflow_dispatch' && inputs.staging_tests
+    if: github.event_name == 'workflow_dispatch' && inputs.staging_tests && !inputs.cart_diagnostic
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -78,7 +82,10 @@ jobs:
         if: always()
         with:
           name: playwright-results
-          path: playwright/results.xml
+          path: |
+            playwright/results.xml
+            playwright/test-results/
+
           retention-days: 14
   k6:
     needs: [validate, playwright]
@@ -95,8 +102,36 @@ jobs:
           name: k6-results
           path: reports/k6-health.json
           retention-days: 14
+  cart-diagnostic:
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' && inputs.cart_diagnostic
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ALLOW_TEST_ORDER: 'false'
+    defaults:
+      run:
+        working-directory: playwright
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test product.spec.ts --grep TC04 --project=chromium --workers=1 --retries=0 --trace=on --reporter=list,junit
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cart-diagnostic-results
+          path: |
+            playwright/results.xml
+            playwright/test-results/
+          retention-days: 3
   summary:
-    needs: [validate, newman, playwright, k6]
+    needs: [validate, newman, playwright, k6, cart-diagnostic]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -108,4 +143,5 @@ jobs:
           echo '| Newman | ${{ needs.newman.result }} |' >> "$GITHUB_STEP_SUMMARY"
           echo '| Playwright | ${{ needs.playwright.result }} |' >> "$GITHUB_STEP_SUMMARY"
           echo '| k6 health | ${{ needs.k6.result }} |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| Cart diagnostic | ${{ needs.cart-diagnostic.result }} |' >> "$GITHUB_STEP_SUMMARY"
           echo 'Skipped gates are not passes. Full load/stress and order flows excluded.' >> "$GITHUB_STEP_SUMMARY"
