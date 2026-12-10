@@ -1,7 +1,7 @@
 name: Team02 Quality Pipeline
 on:
   push:
-    branches: [main, feature/MED-84-main-pipeline, feature/MED-84-independent-gates, feature/MED-86-cart-diagnostics]
+    branches: [main, feature/MED-84-main-pipeline, feature/MED-84-independent-gates, feature/MED-86-cart-diagnostics, feature/MED-86-checkout-diagnostics]
   workflow_dispatch:
     inputs:
       staging_tests:
@@ -10,6 +10,10 @@ on:
         default: false
       cart_diagnostic:
         description: Run only TC04 in Chromium (approved staging)
+        type: boolean
+        default: false
+      checkout_diagnostic:
+        description: Run only TC08 and TC09 in Chromium (approved staging)
         type: boolean
         default: false
 permissions:
@@ -35,7 +39,7 @@ jobs:
       - run: k6 inspect k6/tests/ci_health.js
   newman:
     needs: validate
-    if: github.event_name == 'workflow_dispatch' && inputs.staging_tests && !inputs.cart_diagnostic
+    if: github.event_name == 'workflow_dispatch' && inputs.staging_tests && !inputs.cart_diagnostic && !inputs.checkout_diagnostic
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -104,7 +108,7 @@ jobs:
           retention-days: 14
   cart-diagnostic:
     needs: validate
-    if: github.event_name == 'workflow_dispatch' && inputs.cart_diagnostic
+    if: github.event_name == 'workflow_dispatch' && inputs.cart_diagnostic && !inputs.staging_tests && !inputs.checkout_diagnostic
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -130,8 +134,36 @@ jobs:
             playwright/results.xml
             playwright/test-results/
           retention-days: 3
+  checkout-diagnostic:
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' && inputs.checkout_diagnostic && !inputs.staging_tests && !inputs.cart_diagnostic
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ALLOW_TEST_ORDER: 'false'
+    defaults:
+      run:
+        working-directory: playwright
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test checkout-validation.spec.ts --grep 'TC08|TC09' --project=chromium --workers=1 --retries=0 --trace=on --reporter=list,junit
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkout-diagnostic-results
+          path: |
+            playwright/results.xml
+            playwright/test-results/
+          retention-days: 3
   summary:
-    needs: [validate, newman, playwright, k6, cart-diagnostic]
+    needs: [validate, newman, playwright, k6, cart-diagnostic, checkout-diagnostic]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -144,4 +176,5 @@ jobs:
           echo '| Playwright | ${{ needs.playwright.result }} |' >> "$GITHUB_STEP_SUMMARY"
           echo '| k6 health | ${{ needs.k6.result }} |' >> "$GITHUB_STEP_SUMMARY"
           echo '| Cart diagnostic | ${{ needs.cart-diagnostic.result }} |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| Checkout diagnostic | ${{ needs.checkout-diagnostic.result }} |' >> "$GITHUB_STEP_SUMMARY"
           echo 'Skipped gates are not passes. Full load/stress and order flows excluded.' >> "$GITHUB_STEP_SUMMARY"
