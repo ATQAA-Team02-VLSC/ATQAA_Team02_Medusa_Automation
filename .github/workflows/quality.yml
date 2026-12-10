@@ -1,7 +1,7 @@
 name: Team02 Quality Pipeline
 on:
   push:
-    branches: [main, feature/MED-84-main-pipeline]
+    branches: [main, feature/MED-84-main-pipeline, feature/MED-84-independent-gates]
   workflow_dispatch:
     inputs:
       staging_tests:
@@ -56,7 +56,7 @@ jobs:
           retention-days: 14
   playwright:
     needs: [validate, newman]
-    if: github.event_name == 'workflow_dispatch' && inputs.staging_tests
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.staging_tests && needs.validate.result == 'success' && (needs.newman.result == 'success' || needs.newman.result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -82,7 +82,7 @@ jobs:
           retention-days: 14
   k6:
     needs: [validate, playwright]
-    if: github.event_name == 'workflow_dispatch' && inputs.staging_tests
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.staging_tests && needs.validate.result == 'success' && (needs.playwright.result == 'success' || needs.playwright.result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
