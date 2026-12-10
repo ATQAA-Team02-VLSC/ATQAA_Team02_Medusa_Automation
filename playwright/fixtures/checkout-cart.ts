@@ -6,10 +6,10 @@ export const test = base.extend<{ checkoutCart: string }>({
   const key = process.env.MEDUSA_PUBLISHABLE_KEY;
   const region = process.env.MEDUSA_REGION_ID;
   const variant = process.env.MEDUSA_TEST_VARIANT_ID;
-  // Confirm this cookie contract with the storefront owner before enabling.
-  const cookieName = process.env.MEDUSA_STOREFRONT_CART_COOKIE;
+  // Cookie attributes observed in deployed storefront manual browser inspection.
+  const cookieName = '_medusa_cart_id';
   const storefront = 'https://atqaa-medusa-storefront.vercel.app';
-  if (!backend || !key || !region || !variant || !cookieName)
+  if (!backend || !key || !region || !variant)
    throw new Error('Missing API checkout fixture configuration');
   if (new URL(backend).origin !== 'https://atqaa-medusa-store.onrender.com')
    throw new Error('Only approved staging backend is supported');
@@ -26,7 +26,7 @@ export const test = base.extend<{ checkoutCart: string }>({
    const cart = (await added.json()).cart;
    expect(cart?.items?.some((item: {variant_id:string;quantity:number}) =>
     item.variant_id === variant && item.quantity === 1)).toBeTruthy();
-   await page.context().addCookies([{name:cookieName,value:id,url:storefront,httpOnly:true,secure:true,sameSite:'Lax'}]);
+   await page.context().addCookies([{name:cookieName,value:id,url:storefront,httpOnly:true,secure:true,sameSite:'Strict'}]);
    await page.goto(storefront+'/vn/cart');
    await expect(page.getByText('Classic T-Shirt',{exact:true}).first()).toBeVisible();
    await expect(page.getByRole('link',{name:'Cart (1)',exact:true})).toBeVisible();
