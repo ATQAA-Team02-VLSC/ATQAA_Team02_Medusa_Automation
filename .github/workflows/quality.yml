@@ -2,6 +2,8 @@ name: Team02 Quality Pipeline
 on:
   push:
     branches: [main, feature/MED-84-main-pipeline, feature/MED-84-independent-gates, feature/MED-86-cart-diagnostics, feature/MED-86-checkout-diagnostics]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       staging_tests:
@@ -19,7 +21,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: team02-quality
+  group: ${{ github.event_name == 'pull_request' && format('team02-pr-{0}', github.event.pull_request.number) || 'team02-quality' }}
   cancel-in-progress: false
 jobs:
   validate:
@@ -33,7 +35,7 @@ jobs:
       - run: node -e "JSON.parse(require('fs').readFileSync('postman/collections/Team02_Sprint4_DDT_CRUD_Negative.json'))"
       - run: npm install --no-audit --no-fund
         working-directory: playwright
-      - run: npx playwright test product.spec.ts checkout-validation.spec.ts --list
+      - run: npx playwright test product.spec.ts checkout-validation.spec.ts checkout-api-fixture.spec.ts --list
         working-directory: playwright
       - uses: grafana/setup-k6-action@v1
       - run: k6 inspect k6/tests/ci_health.js
