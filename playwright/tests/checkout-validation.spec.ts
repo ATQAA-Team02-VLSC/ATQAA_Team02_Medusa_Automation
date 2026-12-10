@@ -11,7 +11,16 @@ test.beforeEach(async ({page})=>{
  await product.selectColor('White');
  await expect(page.getByRole('button', {name:'White', exact:true})).toHaveClass(/\bborder-ui-border-interactive\b/);
  await product.variantId();
- await product.add();
+ // Register the response waiter before clicking; preserve the cart UI assertion.
+ const [response] = await Promise.all([
+   page.waitForResponse(r => r.request().method() === 'POST' &&
+     new URL(r.url()).origin === new URL(page.url()).origin &&
+     new URL(r.url()).pathname === '/vn/products/classic-t-shirt',
+     {timeout: 20000}),
+   product.add()
+ ]);
+ expect(response.ok(), 'Add-to-cart server action HTTP status').toBeTruthy();
+ expect(await response.finished(), 'Add-to-cart response completion').toBeNull();
  await product.cartCount(1);
  await new CheckoutValidationPage(page).openFromCart();
 });
