@@ -1,0 +1,43 @@
+name: API Checkout Diagnostic
+on:
+  workflow_dispatch:
+    inputs:
+      approve_test_carts:
+        description: Approve two staging carts remaining on backend
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: team02-quality
+  cancel-in-progress: false
+jobs:
+  checkout-api:
+    if: inputs.approve_test_carts && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: playwright
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright test checkout-api-fixture.spec.ts --project=chromium --list
+      - run: npx playwright install --with-deps chromium
+      - name: Run isolated checkout validation
+        env:
+          ALLOW_API_CHECKOUT_FIXTURE: 'true'
+          ALLOW_TEST_ORDER: 'false'
+          MEDUSA_BACKEND_URL: https://atqaa-medusa-store.onrender.com
+          MEDUSA_PUBLISHABLE_KEY: ${{ secrets.MEDUSA_PUBLISHABLE_KEY }}
+          MEDUSA_REGION_ID: reg_01M4BAM8S1CM467KDCWWDKVDWW
+          MEDUSA_TEST_VARIANT_ID: variant_01M4CX92CSPR9CG5K72E5YV6DZ
+        run: |
+          test -n "$MEDUSA_PUBLISHABLE_KEY"
+          npx playwright test checkout-api-fixture.spec.ts --project=chromium --workers=1 --retries=0 --trace=off --reporter=dot
+      - name: Scope summary
+        if: always()
+        run: echo 'Isolated checkout validation only; original E2E failures remain unresolved. No orders or payments. Up to two test carts remain.' >> "$GITHUB_STEP_SUMMARY"
