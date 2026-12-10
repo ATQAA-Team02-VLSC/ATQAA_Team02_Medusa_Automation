@@ -1,0 +1,111 @@
+name: Team02 Quality Pipeline
+on:
+  push:
+    branches: [main, feature/MED-84-main-pipeline]
+  workflow_dispatch:
+    inputs:
+      staging_tests:
+        description: Run bounded staging regression (requires approval)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: team02-quality
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node -e "JSON.parse(require('fs').readFileSync('postman/collections/Team02_Sprint4_DDT_CRUD_Negative.json'))"
+      - run: npm install --no-audit --no-fund
+        working-directory: playwright
+      - run: npx playwright test product.spec.ts checkout-validation.spec.ts --list
+        working-directory: playwright
+      - uses: grafana/setup-k6-action@v1
+      - run: k6 inspect k6/tests/ci_health.js
+  newman:
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' && inputs.staging_tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_URL: https://atqaa-medusa-store.onrender.com
+      PUBLISHABLE_KEY: ${{ secrets.MEDUSA_PUBLISHABLE_KEY }}
+      REGION_ID: reg_01M4BAM8S1CM467KDCWWDKVDWW
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g newman@6.2.3
+      - run: |
+          test -n "$PUBLISHABLE_KEY"
+          mkdir -p reports
+          newman run postman/collections/Team02_Sprint4_DDT_CRUD_Negative.json --env-var "baseUrl=$BASE_URL" --env-var "adminBaseUrl=$BASE_URL" --env-var "publishable_api_key=$PUBLISHABLE_KEY" --env-var "region_id=$REGION_ID" -d postman/data/test_data_checkout.csv -n 1 --bail --timeout-request 30000 -r cli,junit --reporter-junit-export reports/newman.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: newman-results
+          path: reports/newman.xml
+          retention-days: 14
+  playwright:
+    needs: [validate, newman]
+    if: github.event_name == 'workflow_dispatch' && inputs.staging_tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ALLOW_TEST_ORDER: 'false'
+    defaults:
+      run:
+        working-directory: playwright
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npx playwright test product.spec.ts checkout-validation.spec.ts --workers=1 --retries=0 --reporter=list,junit
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-results
+          path: playwright/results.xml
+          retention-days: 14
+  k6:
+    needs: [validate, playwright]
+    if: github.event_name == 'workflow_dispatch' && inputs.staging_tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - run: mkdir -p reports && k6 run k6/tests/ci_health.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-results
+          path: reports/k6-health.json
+          retention-days: 14
+  summary:
+    needs: [validate, newman, playwright, k6]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo '## Team02 quality gates' >> "$GITHUB_STEP_SUMMARY"
+          echo '| Gate | Result |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          echo '| Validation | ${{ needs.validate.result }} |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| Newman | ${{ needs.newman.result }} |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| Playwright | ${{ needs.playwright.result }} |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| k6 health | ${{ needs.k6.result }} |' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Skipped gates are not passes. Full load/stress and order flows excluded.' >> "$GITHUB_STEP_SUMMARY"
